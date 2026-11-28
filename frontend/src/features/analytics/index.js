@@ -1,0 +1,2 @@
+export { HealthMatrix } from "./HealthMatrix";
+

@@ -1,0 +1,2 @@
+export { VendorRiskRadar } from "./VendorRiskRadar";
+

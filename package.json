@@ -1,0 +1,14 @@
+{
+  "name": "taxsoln-master-ai-dashboard",
+  "version": "2.0.0",
+  "description": "TaxSoln Enterprise AI Copilot & Executive Dashboard Suite",
+  "type": "module",
+  "private": true,
+  "scripts": {
+    "start:mcp": "npm --prefix mcp-server start",
+    "start:backend": "node backend/server.js",
+    "start:frontend": "npm --prefix frontend run dev",
+    "build:frontend": "npm --prefix frontend run build",
+    "build:extension": "npm run build:frontend && node scripts/sync-extension.js"
+  }
+}
