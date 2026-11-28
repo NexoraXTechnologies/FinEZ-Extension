@@ -8,7 +8,7 @@ export const productsToolDefinition = {
   metadata: {
     title: "Get All Products",
     description:
-      "Read-only retrieval of Product Master records from TaxSoln. " +
+      "Read-only retrieval of Product Master records from BookEZ. " +
       "Supports search (by name or code), productType, productColor and pagination (limit/offset). " +
       "Never creates, updates or deletes records. Sensitive fields are masked before returning results.",
     inputSchema: {

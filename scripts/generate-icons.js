@@ -63,8 +63,8 @@ function createPNG(width, height, drawFn) {
   return Buffer.concat([signature, ihdrChunk, idatChunk, iendChunk]);
 }
 
-// Draw TaxSoln Icon: Indigo Rounded Square + White "T" + Emerald Status Dot
-function drawTaxSoln(x, y, w, h) {
+// Draw BookEZ Icon: Indigo Rounded Square + White "T" + Emerald Status Dot
+function drawBookEZ(x, y, w, h) {
   const cx = w / 2;
   const cy = h / 2;
   const cornerRadius = w * 0.22;
@@ -106,23 +106,34 @@ function drawTaxSoln(x, y, w, h) {
     return [16, 185, 129, 255]; // Emerald #10b981
   }
 
-  // Draw Letter 'T'
-  // Horizontal bar of T
-  const topBarY1 = h * 0.22;
-  const topBarY2 = h * 0.36;
-  const topBarX1 = w * 0.24;
-  const topBarX2 = w * 0.76;
+  // Draw Letter 'B' (BookEZ)
+  const stemX1 = w * 0.26;
+  const stemX2 = w * 0.40;
+  const topY1 = h * 0.22;
+  const botY2 = h * 0.78;
+  const midY1 = h * 0.46;
+  const midY2 = h * 0.54;
 
-  // Vertical stem of T
-  const stemX1 = w * 0.42;
-  const stemX2 = w * 0.58;
-  const stemY1 = topBarY1;
-  const stemY2 = h * 0.78;
+  const isStem = x >= stemX1 && x <= stemX2 && y >= topY1 && y <= botY2;
+  const isTopBar = x >= stemX1 && x <= w * 0.65 && y >= topY1 && y <= topY1 + h * 0.12;
+  const isMidBar = x >= stemX1 && x <= w * 0.65 && y >= midY1 && y <= midY2;
+  const isBotBar = x >= stemX1 && x <= w * 0.65 && y >= botY2 - h * 0.12 && y <= botY2;
 
-  const isTopBar = x >= topBarX1 && x <= topBarX2 && y >= topBarY1 && y <= topBarY2;
-  const isStem = x >= stemX1 && x <= stemX2 && y >= stemY1 && y <= stemY2;
+  // Upper loop right curve
+  const rTop = (midY1 - topY1) / 2;
+  const cyTop = topY1 + rTop;
+  const cxTop = w * 0.55;
+  const dTop = Math.hypot(x - cxTop, y - cyTop);
+  const isUpperLoop = dTop <= rTop + w * 0.08 && dTop >= rTop - w * 0.06 && x >= cxTop && y >= topY1 && y <= midY2;
 
-  if (isTopBar || isStem) {
+  // Lower loop right curve
+  const rBot = (botY2 - midY2) / 2;
+  const cyBot = midY2 + rBot;
+  const cxBot = w * 0.55;
+  const dBot = Math.hypot(x - cxBot, y - cyBot);
+  const isLowerLoop = dBot <= rBot + w * 0.08 && dBot >= rBot - w * 0.06 && x >= cxBot && y >= midY1 && y <= botY2;
+
+  if (isStem || isTopBar || isMidBar || isBotBar || isUpperLoop || isLowerLoop) {
     return [255, 255, 255, 255]; // Crisp White
   }
 
@@ -141,7 +152,7 @@ if (!fs.existsSync(iconsDir)) {
 }
 
 [16, 32, 48, 128].forEach((size) => {
-  const buf = createPNG(size, size, drawTaxSoln);
+  const buf = createPNG(size, size, drawBookEZ);
   const outPath = path.join(iconsDir, `icon${size}.png`);
   fs.writeFileSync(outPath, buf);
   console.log(`Generated: ${outPath} (${buf.length} bytes)`);

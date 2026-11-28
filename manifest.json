@@ -1,10 +1,10 @@
 {
   "manifest_version": 3,
-  "name": "TaxSoln Connector",
+  "name": "BookEZ Connector",
   "version": "1.0.0",
-  "description": "Secure Chrome Extension for TaxSoln Account Master and Management.",
+  "description": "Secure Chrome Extension for BookEZ Account Master and Management.",
   "action": {
-    "default_title": "TaxSoln Connector",
+    "default_title": "BookEZ Connector",
     "default_popup": "index.html",
     "default_icon": {
       "16": "icons/icon16.png",

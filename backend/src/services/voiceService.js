@@ -26,7 +26,7 @@ export async function transcribeAudioBuffer(base64Audio, mimeType = "audio/webm"
     response_format: "json",
     temperature: 0.0,
     prompt:
-      "TaxSoln ERP voice query: Goods Receipt Note, GRN, Purchase Order, PO, Purchase Invoice, Invoice, Vendor ABC, Account Master, Product Master, 3-Way Matching, reconciliation, rate, quantity, amount, GST, open records, voucher number, Hindi and English."
+      "BookEZ ERP voice query: Goods Receipt Note, GRN, Purchase Order, PO, Purchase Invoice, Invoice, Vendor ABC, Account Master, Product Master, 3-Way Matching, reconciliation, rate, quantity, amount, GST, open records, voucher number, Hindi and English."
   });
 
   console.log(

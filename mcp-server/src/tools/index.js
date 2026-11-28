@@ -6,7 +6,7 @@ import { purchaseInvoicesToolDefinition } from "./purchaseInvoicesTool.js";
 import { reconciliationToolDefinition } from "./reconciliationTool.js";
 
 /**
- * Complete list of registered TaxSoln MCP Tools.
+ * Complete list of registered BookEZ MCP Tools.
  */
 export const ALL_MCP_TOOLS = [
   grnToolDefinition,

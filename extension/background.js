@@ -1,16 +1,16 @@
 /**
- * TaxSoln AI Copilot & Executive Dashboard Suite
+ * BookEZ AI Copilot & Executive Dashboard Suite
  * Chrome Extension Background Service Worker (Manifest V3)
  */
 
 const LOCAL_DEV_URL = "http://localhost:5173";
 
 /**
- * Checks if a tab is already open with TaxSoln (live dev or extension page),
+ * Checks if a tab is already open with BookEZ (live dev or extension page),
  * focuses it, or opens a new tab.
  */
-async function launchTaxSoln({ forceWindow = false, forceDev = false } = {}) {
-  const extensionAppUrl = chrome.runtime.getURL("index.html");
+async function launchBookEZ({ forceWindow = false, forceDev = false } = {}) {
+  const extensionAppUrl = chrome.runtime.getURL("dist/index.html");
 
   // If opening in dedicated standalone window
   if (forceWindow) {
@@ -30,7 +30,7 @@ async function launchTaxSoln({ forceWindow = false, forceDev = false } = {}) {
     return;
   }
 
-  // 1. Check if TaxSoln is already open in any existing tab
+  // 1. Check if BookEZ is already open in any existing tab
   const tabs = await chrome.tabs.query({});
   const existingTab = tabs.find((t) => {
     if (!t.url) return false;
@@ -91,46 +91,46 @@ function probeUrl(url, timeoutMs = 800) {
 
 // 1-Click Launch: When user clicks the extension icon in Chrome toolbar
 chrome.action.onClicked.addListener(async () => {
-  await launchTaxSoln();
+  await launchBookEZ();
 });
 
 // Setup Context Menus on right-click
 chrome.runtime.onInstalled.addListener(() => {
   chrome.contextMenus.create({
-    id: "taxsoln-open-tab",
-    title: "🚀 Open TaxSoln Dashboard (Tab)",
+    id: "bookez-open-tab",
+    title: "🚀 Open BookEZ Dashboard (Tab)",
     contexts: ["action"]
   });
 
   chrome.contextMenus.create({
-    id: "taxsoln-open-window",
+    id: "bookez-open-window",
     title: "🪟 Open in Standalone App Window",
     contexts: ["action"]
   });
 
   if (chrome.sidePanel) {
     chrome.contextMenus.create({
-      id: "taxsoln-open-sidepanel",
+      id: "bookez-open-sidepanel",
       title: "📑 Open in Chrome Side Panel",
       contexts: ["action"]
     });
   }
 
   chrome.contextMenus.create({
-    id: "taxsoln-open-live",
+    id: "bookez-open-live",
     title: "⚡ Open Live Server (localhost:5173)",
     contexts: ["action"]
   });
 });
 
 chrome.contextMenus.onClicked.addListener(async (info, tab) => {
-  if (info.menuItemId === "taxsoln-open-tab") {
-    await launchTaxSoln();
-  } else if (info.menuItemId === "taxsoln-open-window") {
-    await launchTaxSoln({ forceWindow: true });
-  } else if (info.menuItemId === "taxsoln-open-sidepanel" && chrome.sidePanel && tab?.id) {
+  if (info.menuItemId === "bookez-open-tab") {
+    await launchBookEZ();
+  } else if (info.menuItemId === "bookez-open-window") {
+    await launchBookEZ({ forceWindow: true });
+  } else if (info.menuItemId === "bookez-open-sidepanel" && chrome.sidePanel && tab?.id) {
     await chrome.sidePanel.open({ tabId: tab.id });
-  } else if (info.menuItemId === "taxsoln-open-live") {
-    await launchTaxSoln({ forceDev: true });
+  } else if (info.menuItemId === "bookez-open-live") {
+    await launchBookEZ({ forceDev: true });
   }
 });

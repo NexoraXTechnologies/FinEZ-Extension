@@ -11,12 +11,13 @@ export const intProp = (description) => ({ type: "integer", description });
 export const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
 
 export function isRateLimitOrTemporary(error) {
-  const status = error?.status;
+  const status = error?.status || error?.statusCode;
   const msg = String(error?.message || "");
   return (
     status === 429 ||
+    status === 413 ||
     status === 503 ||
-    /rate_limit|rate limit|too many requests|tokens per minute|requests per minute|quota|capacity|service unavailable|overloaded/i.test(
+    /rate_limit|rate limit|too many requests|tokens per minute|tpm|rpm|requests per minute|quota|capacity|service unavailable|overloaded|request entity too large|payload too large|context_length_exceeded/i.test(
       msg
     )
   );
@@ -39,7 +40,7 @@ export function buildHistory(history) {
       content: m.text
         .trim()
         .slice(0, config.MAX_HISTORY_CHARS)
-        .replace(/BookEz/gi, "TaxSoln")
+        .replace(/BookEz/gi, "BookEZ")
     }));
 
   while (turns.length > 0 && turns[0].role !== "user") {
@@ -51,7 +52,7 @@ export function buildHistory(history) {
 
 export function sanitizeText(text) {
   return (text || "")
-    .replace(/BookEz/g, "TaxSoln")
-    .replace(/bookez/gi, "TaxSoln");
+    .replace(/BookEz/g, "BookEZ")
+    .replace(/bookez/gi, "BookEZ");
 }
 

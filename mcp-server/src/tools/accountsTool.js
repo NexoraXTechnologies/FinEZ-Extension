@@ -8,7 +8,7 @@ export const accountsToolDefinition = {
   metadata: {
     title: "Get All Accounts",
     description:
-      "Read-only retrieval of Account Master records (vendors, customers etc.) from TaxSoln. " +
+      "Read-only retrieval of Account Master records (vendors, customers etc.) from BookEZ. " +
       "Supports search, isMsme, accountCategory, accountType and pagination (limit/offset). " +
       "Never creates, updates or deletes records. Sensitive fields are masked before returning results.",
     inputSchema: {

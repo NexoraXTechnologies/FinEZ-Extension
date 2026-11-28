@@ -1,43 +1,39 @@
 import fs from "fs";
 import path from "path";
 
-const distDir = path.resolve("frontend", "dist");
 const extDir = path.resolve("extension");
+const distDir = path.join(extDir, "dist");
 
 if (!fs.existsSync(distDir)) {
-  console.error("frontend/dist does not exist. Please run 'npm --prefix frontend run build' first.");
+  console.error("extension/dist does not exist. Please run 'npm --prefix extension run build' first.");
   process.exit(1);
 }
 
-// 1. Copy assets directory
-const srcAssets = path.join(distDir, "assets");
-const destAssets = path.join(extDir, "assets");
-if (fs.existsSync(srcAssets)) {
-  fs.cpSync(srcAssets, destAssets, { recursive: true });
-  console.log("Copied assets to extension/assets");
-}
-
-// 2. Copy SVGs
-["favicon.svg", "icons.svg"].forEach((file) => {
-  const src = path.join(distDir, file);
-  const dest = path.join(extDir, file);
-  if (fs.existsSync(src)) {
-    fs.copyFileSync(src, dest);
-    console.log(`Copied ${file} to extension/`);
-  }
-});
-
-// 3. Copy and adjust index.html for relative paths
-const srcIndex = path.join(distDir, "index.html");
-const destIndex = path.join(extDir, "index.html");
-if (fs.existsSync(srcIndex)) {
-  let html = fs.readFileSync(srcIndex, "utf8");
-  // Replace absolute leading slashes /assets with ./assets
+// 1. Ensure dist/index.html has relative asset paths
+const distIndex = path.join(distDir, "index.html");
+if (fs.existsSync(distIndex)) {
+  let html = fs.readFileSync(distIndex, "utf8");
   html = html.replace(/src="\/assets\//g, 'src="./assets/');
   html = html.replace(/href="\/assets\//g, 'href="./assets/');
   html = html.replace(/href="\/favicon\.svg"/g, 'href="./favicon.svg"');
-  fs.writeFileSync(destIndex, html, "utf8");
-  console.log("Created extension/index.html with relative asset paths");
+  fs.writeFileSync(distIndex, html, "utf8");
+  console.log("Adjusted extension/dist/index.html for relative asset paths");
 }
 
-console.log("TaxSoln Extension synced successfully!");
+// 2. Copy manifest.json, background.js, and icons to dist/
+const filesToSync = ["manifest.json", "background.js", "favicon.svg", "icons.svg"];
+filesToSync.forEach((file) => {
+  const src = path.join(extDir, file);
+  const dest = path.join(distDir, file);
+  if (fs.existsSync(src)) {
+    fs.copyFileSync(src, dest);
+  }
+});
+
+const srcIcons = path.join(extDir, "icons");
+const destIcons = path.join(distDir, "icons");
+if (fs.existsSync(srcIcons)) {
+  fs.cpSync(srcIcons, destIcons, { recursive: true });
+}
+
+console.log("BookEZ Extension synced successfully in extension/ and extension/dist/!");

@@ -1,8 +1,8 @@
 import { str, num, textProp, intProp } from "../utils/helpers.js";
 
 export const SYSTEM_INSTRUCTION =
-  "You are a TaxSoln enterprise AI procurement assistant for GRNs, Purchase Orders, Purchase Invoices, Account Master and Product Master. " +
-  "The product, software and system is strictly named 'TaxSoln'. Never use or mention the name 'BookEz'. " +
+  "You are a BookEZ enterprise AI procurement assistant for GRNs, Purchase Orders, Purchase Invoices, Account Master and Product Master. " +
+  "The product, software and system is strictly named 'BookEZ'. Never use or mention the name 'BookEz'. " +
   "You seamlessly understand questions in English, Hindi, and Hinglish (e.g. 'Vendor ABC ke open purchase orders dikhao', 'kitne GRNs open hain?', 'Iska matching invoice dhoondho', 'PO aur GRN ka 3-way reconciliation karo'). " +
   "Respond in professional, clean language (English or natural Hinglish matching user intent). " +
   "Use the approved tools for questions about actual records. " +
@@ -34,7 +34,7 @@ export const APPROVED_TOOLS = {
       function: {
         name: "reconcile_three_way_matching",
         description:
-          "Perform 3-Way Matching reconciliation across Purchase Orders (PO), Goods Receipt Notes (GRN), and Purchase Invoices in TaxSoln. " +
+          "Perform 3-Way Matching reconciliation across Purchase Orders (PO), Goods Receipt Notes (GRN), and Purchase Invoices in BookEZ. " +
           "Compares ordered quantity & rate vs received goods vs billed invoice. Detects variances and overbilling, and determines payment clearance.",
         parameters: {
           type: "object",
@@ -61,7 +61,7 @@ export const APPROVED_TOOLS = {
       function: {
         name: "get_all_grns",
         description:
-          "Fetch GRN (Goods Receipt Note) records from TaxSoln purchase flow. " +
+          "Fetch GRN (Goods Receipt Note) records from BookEZ purchase flow. " +
           "Use for questions about GRNs, goods received, GRN vendors, quantities or amounts. Never invent records.",
         parameters: {
           type: "object",
@@ -92,14 +92,14 @@ export const APPROVED_TOOLS = {
       function: {
         name: "get_all_purchase_orders",
         description:
-          "Fetch Purchase Order (PO) records from TaxSoln purchase flow. " +
+          "Fetch Purchase Order (PO) records from BookEZ purchase flow. " +
           "Use for questions about purchase orders, PO numbers, PO dates, vendor orders or PO quantities/amounts. Never invent records.",
         parameters: {
           type: "object",
           properties: {
             status: textProp("PO status filter, for example 'open'. Defaults to '' (all)."),
             search: textProp("Optional search text (PO voucher number, vendor name/code)."),
-            limit: intProp("Number of records to fetch, maximum 100. Defaults to 100."),
+            limit: intProp("Number of records to fetch, maximum 100. Defaults to 10."),
             offset: intProp("Pagination offset, starting at 0."),
             isAutoPost: textProp("Optional: 'true' or 'false'."),
             approvalStatus: textProp("Optional approval status, for example 'notRequired'."),
@@ -112,7 +112,7 @@ export const APPROVED_TOOLS = {
     sanitize: (a) => ({
       status: str(a.status),
       search: str(a.search),
-      limit: num(a.limit, 100, 1, 100),
+      limit: num(a.limit, 10, 1, 100),
       offset: num(a.offset, 0, 0, 1000000),
       isAutoPost: str(a.isAutoPost),
       approvalStatus: str(a.approvalStatus),
@@ -127,14 +127,14 @@ export const APPROVED_TOOLS = {
       function: {
         name: "get_all_purchase_invoices",
         description:
-          "Fetch Purchase Invoice records from TaxSoln purchase flow. " +
+          "Fetch Purchase Invoice records from BookEZ purchase flow. " +
           "Use for questions about purchase invoices, bills, invoice amounts, vendor bills or taxes. Never invent records.",
         parameters: {
           type: "object",
           properties: {
             status: textProp("Invoice status filter, for example 'open'. Defaults to '' (all)."),
             search: textProp("Optional search text (invoice number, vendor name/code)."),
-            limit: intProp("Number of records to fetch, maximum 100. Defaults to 100."),
+            limit: intProp("Number of records to fetch, maximum 100. Defaults to 10."),
             offset: intProp("Pagination offset, starting at 0."),
             isAutoPost: textProp("Optional: 'true' or 'false'."),
             approvalStatus: textProp("Optional approval status, for example 'notRequired'.")
@@ -145,7 +145,7 @@ export const APPROVED_TOOLS = {
     sanitize: (a) => ({
       status: str(a.status),
       search: str(a.search),
-      limit: num(a.limit, 100, 1, 100),
+      limit: num(a.limit, 10, 1, 100),
       offset: num(a.offset, 0, 0, 1000000),
       isAutoPost: str(a.isAutoPost),
       approvalStatus: str(a.approvalStatus)
@@ -158,7 +158,7 @@ export const APPROVED_TOOLS = {
       function: {
         name: "get_all_accounts",
         description:
-          "Fetch Account records (vendors, customers, suppliers) from TaxSoln accounts master. " +
+          "Fetch Account records (vendors, customers, suppliers) from BookEZ accounts master. " +
           "Use for questions about vendor accounts, account codes, account types, or MSME registrations. Never invent records.",
         parameters: {
           type: "object",
@@ -167,7 +167,7 @@ export const APPROVED_TOOLS = {
             accountCategory: textProp("Optional account category filter."),
             isMsme: textProp("Optional MSME filter: 'true' or 'false'."),
             search: textProp("Optional search text (account name, code, GSTIN)."),
-            limit: intProp("Number of records to fetch, maximum 100. Defaults to 100."),
+            limit: intProp("Number of records to fetch, maximum 100. Defaults to 10."),
             offset: intProp("Pagination offset, starting at 0.")
           }
         }
@@ -178,7 +178,7 @@ export const APPROVED_TOOLS = {
       accountCategory: str(a.accountCategory),
       isMsme: str(a.isMsme),
       search: str(a.search),
-      limit: num(a.limit, 100, 1, 100),
+      limit: num(a.limit, 10, 1, 100),
       offset: num(a.offset, 0, 0, 1000000)
     })
   },
@@ -189,7 +189,7 @@ export const APPROVED_TOOLS = {
       function: {
         name: "get_all_products",
         description:
-          "Fetch Product records from TaxSoln product master. " +
+          "Fetch Product records from BookEZ product master. " +
           "Use for questions about products, items, SKUs, product pricing, or tax rates. Never invent records.",
         parameters: {
           type: "object",
@@ -197,7 +197,7 @@ export const APPROVED_TOOLS = {
             productType: textProp("Product type filter, e.g. 'finishedGoods'. Defaults to '' (all)."),
             category: textProp("Optional product category filter."),
             search: textProp("Optional search text (product name, code/SKU)."),
-            limit: intProp("Number of records to fetch, maximum 100. Defaults to 100."),
+            limit: intProp("Number of records to fetch, maximum 100. Defaults to 10."),
             offset: intProp("Pagination offset, starting at 0.")
           }
         }
@@ -207,7 +207,7 @@ export const APPROVED_TOOLS = {
       productType: str(a.productType),
       category: str(a.category),
       search: str(a.search),
-      limit: num(a.limit, 100, 1, 100),
+      limit: num(a.limit, 10, 1, 100),
       offset: num(a.offset, 0, 0, 1000000)
     })
   }

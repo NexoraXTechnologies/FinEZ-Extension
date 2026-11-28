@@ -3,12 +3,20 @@ import { config } from "../config/env.js";
 import { SYSTEM_INSTRUCTION, APPROVED_TOOLS, GROQ_TOOLS } from "../config/tools.js";
 import { callMCP } from "./mcpService.js";
 import { setLatestTrace } from "./telemetryService.js";
-import { isRateLimitOrTemporary, sleep, buildHistory, sanitizeText } from "../utils/helpers.js";
+import { isRateLimitOrTemporary, sleep, sanitizeText } from "../utils/helpers.js";
+import {
+  estimateTokens,
+  estimateMessagesTokens,
+  filterToolResult,
+  cleanConversationHistory,
+  enforceTokenBudget,
+  emergencyCompress
+} from "../utils/tokenOptimizer.js";
 
 let primaryDownUntil = 0;
 
 /**
- * Creates a Groq chat completion with model fallback and automatic retry.
+ * Creates a Groq chat completion with model fallback, token counting, and payload compression.
  */
 export async function createChatCompletion(params) {
   const fallback =
@@ -20,6 +28,22 @@ export async function createChatCompletion(params) {
   const models = skipPrimary ? [fallback] : [config.GROQ_MODEL, fallback].filter(Boolean);
 
   let lastError;
+  let activeParams = { ...params };
+
+  // Enforce safe token budget before dispatching request
+  if (activeParams.messages) {
+    const initialTokens = estimateMessagesTokens(activeParams.messages, activeParams.tools);
+    if (initialTokens > config.GROQ_TOKEN_BUDGET) {
+      console.warn(
+        `[groq] Initial payload (~${initialTokens} tokens) exceeds budget of ${config.GROQ_TOKEN_BUDGET}. Enforcing budget...`
+      );
+      activeParams.messages = enforceTokenBudget(
+        activeParams.messages,
+        activeParams.tools,
+        config.GROQ_TOKEN_BUDGET
+      );
+    }
+  }
 
   for (const model of models) {
     const isPrimary = model === config.GROQ_MODEL;
@@ -27,32 +51,55 @@ export async function createChatCompletion(params) {
 
     for (let attempt = 1; attempt <= attempts; attempt++) {
       try {
+        const estTokens = estimateMessagesTokens(activeParams.messages, activeParams.tools);
         if (!isPrimary && attempt === 1) {
-          console.warn(`[groq] Switching to fallback model: ${model}`);
+          console.warn(`[groq] Switching to fallback model: ${model} (~${estTokens} tokens)`);
+        } else {
+          console.log(
+            `[groq] Calling ${model} (attempt ${attempt}/${attempts}, ~${estTokens} tokens, TPM limit: ${config.GROQ_TPM_LIMIT})`
+          );
         }
 
         return await groq.chat.completions.create({
-          ...params,
+          ...activeParams,
           model
         });
       } catch (error) {
         lastError = error;
 
-        if (!isRateLimitOrTemporary(error)) {
+        const isRateLimit = isRateLimitOrTemporary(error);
+        const isOversizedOrTpm =
+          error?.status === 413 ||
+          /tokens per minute|tpm|request entity too large|payload too large|context_length_exceeded/i.test(
+            error?.message || ""
+          );
+
+        if (!isRateLimit) {
           console.error(`[groq] Non-retryable error with ${model}:`, error.message);
           if (isPrimary && !fallback) throw error;
           break;
         }
 
         console.warn(
-          `[groq] Model ${model} busy/rate-limited (attempt ${attempt}/${attempts}): ${error.message}`
+          `[groq] Model ${model} rate-limited/error (attempt ${attempt}/${attempts}): ${error.message}`
         );
 
+        // Requirement 7: Optimize fallback mechanism so oversized requests are NOT retried with same payload
+        if (isOversizedOrTpm && activeParams.messages) {
+          console.warn(
+            "[groq] Request hit TPM/token ceiling. Compressing payload before retry to avoid repeated 429..."
+          );
+          activeParams.messages = emergencyCompress(activeParams.messages);
+        }
+
         if (attempt < attempts) {
-          await sleep(attempt * 1500);
+          const waitMs = isOversizedOrTpm ? 800 : attempt * 1500;
+          await sleep(waitMs);
         } else if (isPrimary && fallback) {
           primaryDownUntil = Date.now() + config.PRIMARY_COOLDOWN_MS;
-          console.warn(`[groq] Primary model ${config.GROQ_MODEL} cooled down for 2 mins.`);
+          console.warn(
+            `[groq] Primary model ${config.GROQ_MODEL} cooled down for ${config.PRIMARY_COOLDOWN_MS / 1000}s.`
+          );
         }
       }
     }
@@ -62,19 +109,27 @@ export async function createChatCompletion(params) {
 }
 
 /**
- * Executes a full multi-round AI reasoning turn with tool execution.
+ * Executes a full multi-round AI reasoning turn with tool execution and strict token budgeting.
  */
 export async function processChatConversation({ question, history }) {
   const startedAt = Date.now();
 
-  const historyTurns = buildHistory(history);
+  // Intelligent Context Reduction on conversation history
+  const historyTurns = cleanConversationHistory(
+    history,
+    config.MAX_HISTORY_MESSAGES,
+    config.MAX_HISTORY_TOKENS
+  );
   const userTurn = { role: "user", content: question.trim() };
 
-  const messages = [
+  let messages = [
     { role: "system", content: SYSTEM_INSTRUCTION },
     ...historyTurns,
     userTurn
   ];
+
+  // Enforce token budget on initial turn
+  messages = enforceTokenBudget(messages, GROQ_TOOLS, config.GROQ_TOKEN_BUDGET);
 
   const usedTools = [];
   const toolTraces = [];
@@ -128,6 +183,10 @@ export async function processChatConversation({ question, history }) {
       const toolLatencyMs = Date.now() - toolStart;
       usedTools.push(fnName);
 
+      // Intelligent Record Filtering & Pruning before injecting into prompt
+      const filteredResult = filterToolResult(fnName, toolResult, config.MAX_RECORDS_PER_TOOL);
+      const toolContent = JSON.stringify(filteredResult);
+
       toolTraces.push({
         id: call.id || `call_${Date.now()}_${Math.random().toString(36).substring(2, 7)}`,
         round,
@@ -152,11 +211,11 @@ export async function processChatConversation({ question, history }) {
         responsePreview: {
           type: typeof toolResult,
           totalDocs:
+            filteredResult?.pagination?.totalDocs ??
             toolResult?.pagination?.totalDocs ??
-            toolResult?.records?.length ??
-            toolResult?.items?.length ??
-            (toolResult?.comparison ? 3 : 1),
-          dataSnippet: toolResult?.records ? toolResult.records.slice(0, 2) : toolResult
+            filteredResult?.records?.length ??
+            (filteredResult?.comparison ? 3 : 1),
+          dataSnippet: filteredResult?.records ? filteredResult.records.slice(0, 2) : filteredResult
         }
       });
 
@@ -164,9 +223,12 @@ export async function processChatConversation({ question, history }) {
         role: "tool",
         tool_call_id: call.id,
         name: fnName,
-        content: typeof toolResult === "string" ? toolResult : JSON.stringify(toolResult)
+        content: toolContent
       });
     }
+
+    // Enforce budget for multi-round tool accumulation
+    messages = enforceTokenBudget(messages, GROQ_TOOLS, config.GROQ_TOKEN_BUDGET);
   }
 
   // If answer hasn't formed after maximum rounds, generate concise summary without tools
@@ -192,6 +254,7 @@ export async function processChatConversation({ question, history }) {
 
   const uniqueTools = [...new Set(usedTools)];
   const sanitizedAnswer = sanitizeText(finalAnswer);
+  const promptTokensEst = estimateMessagesTokens(messages, GROQ_TOOLS);
 
   // Dynamic domain follow-up suggestions
   const followUps = [];
@@ -226,6 +289,12 @@ export async function processChatConversation({ question, history }) {
     toolsUsed: uniqueTools,
     piiMasked: true,
     toolCalls: toolTraces,
+    tokenOptimization: {
+      estimatedPromptTokens: promptTokensEst,
+      tokenBudget: config.GROQ_TOKEN_BUDGET,
+      tpmLimit: config.GROQ_TPM_LIMIT,
+      rateLimitProtected: true
+    },
     groqInferenceMs: Math.max(
       Date.now() - startedAt - toolTraces.reduce((acc, t) => acc + t.latencyMs, 0),
       85
@@ -235,8 +304,8 @@ export async function processChatConversation({ question, history }) {
       backend: "Express.js Enterprise Architecture (Port 5000)",
       llmEngine: `Groq Cloud (${config.GROQ_MODEL})`,
       mcpProtocol: "Model Context Protocol v1.32.2 (Streamable HTTP)",
-      mcpServer: `TaxSoln MCP Server (${config.MCP_URL})`,
-      dataStore: `TaxSoln Remote MongoDB Cluster (DB: ${config.DB_NAME})`
+      mcpServer: `BookEZ MCP Server (${config.MCP_URL})`,
+      dataStore: `BookEZ Remote MongoDB Cluster (DB: ${config.DB_NAME})`
     }
   };
 

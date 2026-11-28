@@ -3,7 +3,7 @@ import { config } from "./src/config/env.js";
 
 const server = app.listen(config.PORT, () => {
   console.log("=====================================================================");
-  console.log("       TaxSoln AI Copilot & Executive Backend Suite (MNC Grade)");
+  console.log("       BookEZ AI Copilot & Executive Backend Suite (MNC Grade)");
   console.log("=====================================================================");
   console.log(`🚀 Server Running:    http://localhost:${config.PORT}`);
   console.log(`🩺 Health Endpoint:   http://localhost:${config.PORT}/health`);

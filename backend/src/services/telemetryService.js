@@ -15,8 +15,8 @@ let latestTrace = {
     backend: "Express.js Enterprise Architecture (Port 5000)",
     llmEngine: `Groq Cloud (${config.GROQ_MODEL})`,
     mcpProtocol: "Model Context Protocol v1.32.2 (Streamable HTTP)",
-    mcpServer: `TaxSoln MCP Server (${config.MCP_URL})`,
-    dataStore: `TaxSoln Remote MongoDB Cluster (DB: ${config.DB_NAME})`
+    mcpServer: `BookEZ MCP Server (${config.MCP_URL})`,
+    dataStore: `BookEZ Remote MongoDB Cluster (DB: ${config.DB_NAME})`
   },
   toolCalls: [
     {

@@ -1,5 +1,5 @@
 /**
- * Immutable allowlisted GET endpoints for TaxSoln remote MongoDB ERP API.
+ * Immutable allowlisted GET endpoints for BookEZ remote MongoDB ERP API.
  * No arbitrary or user-supplied endpoints are permitted.
  */
 export const ENDPOINTS = Object.freeze({

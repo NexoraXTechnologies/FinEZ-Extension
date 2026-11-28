@@ -12,7 +12,7 @@ app.post("/mcp", handleMcpStreamableRequest);
 app.get("/health", (req, res) => {
   res.json({
     success: true,
-    service: "TaxSoln Enterprise Masters + GRN MCP Server",
+    service: "BookEZ Enterprise Masters + GRN MCP Server",
     status: "running",
     database: env.DB_NAME,
     toolsRegistered: ALL_MCP_TOOLS.map((t) => t.name)

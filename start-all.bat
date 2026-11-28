@@ -1,21 +1,21 @@
 @echo off
-title TaxSoln AI Copilot & Executive Dashboard Suite
+title BookEZ AI Copilot & Executive Dashboard Suite
 echo =====================================================================
-echo       TaxSoln AI Copilot & Executive Dashboard Suite
+echo       BookEZ AI Copilot & Executive Dashboard Suite
 echo =====================================================================
 echo.
-echo [1/3] Launching TaxSoln MCP Server (Port 4001)...
-start "TaxSoln MCP Server" cmd /k "cd /d %~dp0mcp-server && npm start"
+echo [1/3] Launching BookEZ MCP Server (Port 4001)...
+start "BookEZ MCP Server" cmd /k "cd /d %~dp0mcp-server && npm start"
 
 timeout /t 2 /nobreak > nul
 
-echo [2/3] Launching TaxSoln AI Backend API (Port 5000)...
-start "TaxSoln AI Backend" cmd /k "cd /d %~dp0backend && node server.js"
+echo [2/3] Launching BookEZ AI Backend API (Port 5000)...
+start "BookEZ AI Backend" cmd /k "cd /d %~dp0backend && node server.js"
 
 timeout /t 2 /nobreak > nul
 
-echo [3/3] Launching TaxSoln Executive Frontend (Port 5173)...
-start "TaxSoln Frontend" cmd /k "cd /d %~dp0frontend && npm run dev"
+echo [3/3] Launching BookEZ Executive Extension & Frontend (Port 5173)...
+start "BookEZ Extension" cmd /k "cd /d %~dp0extension && npm run dev"
 
 echo.
 echo =====================================================================

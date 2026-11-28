@@ -8,7 +8,7 @@ export const purchaseOrdersToolDefinition = {
   metadata: {
     title: "Get All Purchase Orders",
     description:
-      "Read-only retrieval of Purchase Orders (PO) from TaxSoln purchase flow. " +
+      "Read-only retrieval of Purchase Orders (PO) from BookEZ purchase flow. " +
       "Supports status, search (PO voucher number, vendor), isAutoPost, approvalStatus, auction_date, lhspovrno and pagination. " +
       "Never creates, updates or deletes records. Sensitive fields are masked before returning results.",
     inputSchema: {

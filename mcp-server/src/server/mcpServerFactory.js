@@ -6,7 +6,7 @@ import { registerAllTools } from "../tools/index.js";
  */
 export function createMcpServerInstance() {
   const server = new McpServer({
-    name: "taxsoln-masters-grn",
+    name: "bookez-masters-grn",
     version: "1.0.0"
   });
 

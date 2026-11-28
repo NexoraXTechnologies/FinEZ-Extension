@@ -17,8 +17,12 @@ export const config = {
   DB_NAME: process.env.DB_NAME || "9579486979",
   MAX_TOOL_ROUNDS: 3,
   PRIMARY_COOLDOWN_MS: 2 * 60 * 1000, // 2 minutes
-  MAX_HISTORY_MESSAGES: 8,
-  MAX_HISTORY_CHARS: 3000
+  GROQ_TPM_LIMIT: Number(process.env.GROQ_TPM_LIMIT) || 8000,
+  GROQ_TOKEN_BUDGET: Number(process.env.GROQ_TOKEN_BUDGET) || 3500,
+  MAX_RECORDS_PER_TOOL: Number(process.env.MAX_RECORDS_PER_TOOL) || 5,
+  MAX_HISTORY_MESSAGES: Number(process.env.MAX_HISTORY_MESSAGES) || 4,
+  MAX_HISTORY_TOKENS: Number(process.env.MAX_HISTORY_TOKENS) || 800,
+  MAX_HISTORY_CHARS: 1500
 };
 
 if (!config.GROQ_API_KEY) {

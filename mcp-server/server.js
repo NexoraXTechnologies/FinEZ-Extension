@@ -3,7 +3,7 @@ import { env } from "./src/config/env.js";
 
 const server = app.listen(env.PORT, "127.0.0.1", () => {
   console.log("=====================================================================");
-  console.log("        TaxSoln MCP Server (MNC Grade Modular Architecture)");
+  console.log("        BookEZ MCP Server (MNC Grade Modular Architecture)");
   console.log("=====================================================================");
   console.log(`🔌 MCP Endpoint:     http://127.0.0.1:${env.PORT}/mcp`);
   console.log(`🩺 Health Check:     http://127.0.0.1:${env.PORT}/health`);

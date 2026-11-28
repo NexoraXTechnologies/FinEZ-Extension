@@ -1,36 +1,16 @@
-# 🚀 TaxSoln AI Copilot & Executive Dashboard — Chrome Extension (Manifest V3)
+# React + Vite
 
-Is extension se aap poore **TaxSoln Enterprise Project** ko Chrome ke toolbar se **1-Click** me access kar sakte hain.
+This template provides a minimal setup to get React working in Vite with HMR and some ESLint rules.
 
----
+Currently, two official plugins are available:
 
-## 📌 Extension Features
+- [@vitejs/plugin-react](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react) uses [Oxc](https://oxc.rs)
+- [@vitejs/plugin-react-swc](https://github.com/vitejs/vite-plugin-react/blob/main/packages/plugin-react-swc) uses [SWC](https://swc.rs/)
 
-1. **1-Click Launch:**
-   - Chrome toolbar me TaxSoln icon par click karte hi dashboard open ho jayega.
-   - Agar dashboard pehle se kisi tab me khula hai, toh ye automatically us tab par switch karega (duplicate tabs open nahi honge).
-2. **Dual-Mode Smart Engine:**
-   - **Live Server Mode:** Agar aapne `start-all.bat` ya `npm run dev` chalu kiya hai, toh ye automatically `http://localhost:5173` kholega.
-   - **Standalone Bundled Mode:** Agar dev server band hai, tab bhi ye extension ke andar bundled poore React dashboard ko kholega (`chrome-extension://.../index.html`) aur backend (`http://localhost:5000`) se connect karega.
-3. **Right-Click Context Menu Options:**
-   - 🚀 *Open TaxSoln Dashboard (Tab)*
-   - 🪟 *Open in Standalone App Window* (Dedicated desktop app window without address bar)
-   - 📑 *Open in Chrome Side Panel* (Side panel view)
-   - ⚡ *Open Live Server (localhost:5173)*
+## React Compiler
 
----
+The React Compiler is not enabled on this template because of its impact on dev & build performances. To add it, see [this documentation](https://react.dev/learn/react-compiler/installation).
 
-## 🛠️ Installation Guide (Sirf 15 Seconds)
+## Expanding the ESLint configuration
 
-1. **Chrome / Brave / Edge** browser open karein.
-2. Address bar me type karein:
-   ```
-   chrome://extensions/
-   ```
-3. Top-right corner me **"Developer mode"** toggle ko **ON** karein.
-4. Top-left me **"Load unpacked"** button par click karein.
-5. Is folder ko select karein:
-   ```
-   c:\Users\lokes\OneDrive\Desktop\Taxpayer-Master-AI-Dashboard\extension
-   ```
-6. **Done!** Chrome toolbar me **TaxSoln** ka icon pin kar lein. Ab jab bhi aap icon par click karenge, TaxSoln Dashboard open ho jayega!
+If you are developing a production application, we recommend using TypeScript with type-aware lint rules enabled. Check out the [TS template](https://github.com/vitejs/vite/tree/main/packages/create-vite/template-react-ts) for information on how to integrate TypeScript and [`typescript-eslint`](https://typescript-eslint.io) in your project.

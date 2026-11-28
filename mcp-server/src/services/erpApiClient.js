@@ -3,7 +3,7 @@ import { maskSensitiveData } from "../utils/piiMasker.js";
 import { collapseTranslations } from "../utils/translationCollapser.js";
 
 /**
- * Common authorized read-only HTTP GET client for TaxSoln remote MongoDB API.
+ * Common authorized read-only HTTP GET client for BookEZ remote MongoDB API.
  * Employs abort timeouts, JSON-only headers, and recursive PII sanitization.
  * 
  * @param {string} path Endpoint path from ENDPOINTS constant

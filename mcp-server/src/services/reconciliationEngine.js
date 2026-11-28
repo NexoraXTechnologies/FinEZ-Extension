@@ -1,6 +1,6 @@
 /**
  * Aggregates quantities and amounts across PO, GRN, and Invoice document lists.
- * Supports both standard enterprise schemas and TaxSoln MongoDB ERP schemas.
+ * Supports both standard enterprise schemas and BookEZ MongoDB ERP schemas.
  */
 export function aggregateDocList(list = [], qtyKeys = [], amtKeys = []) {
   let totalQty = 0;

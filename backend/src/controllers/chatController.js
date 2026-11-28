@@ -33,6 +33,29 @@ export async function handleChat(req, res, next) {
       ...result
     });
   } catch (err) {
+    if (err?.status === 429 || /rate limit|tpm|tokens per minute/i.test(err?.message || "")) {
+      return res.status(429).json({
+        success: false,
+        isRateLimit: true,
+        message:
+          "The AI service is currently experiencing high demand (TPM Rate Limit). Please wait a few seconds and try again.",
+        retryAfterSec: 5
+      });
+    }
+
+    if (
+      err?.status === 413 ||
+      /payload too large|request entity too large|context_length_exceeded/i.test(
+        err?.message || ""
+      )
+    ) {
+      return res.status(413).json({
+        success: false,
+        message:
+          "The search returned too many records for the context window. Please specify a more specific vendor, date, or voucher number."
+      });
+    }
+
     next(err);
   }
 }

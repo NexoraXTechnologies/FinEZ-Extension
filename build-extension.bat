@@ -1,13 +1,13 @@
 @echo off
-title TaxSoln Extension Builder
+title BookEZ Extension Builder
 echo =====================================================================
-echo          Building TaxSoln Production Extension (Manifest V3)
+echo          Building BookEZ Production Extension (Manifest V3)
 echo =====================================================================
 echo.
-echo [1/2] Building Frontend Production Bundle...
-call npm --prefix frontend run build
+echo [1/2] Building Extension Production Bundle...
+call npm --prefix extension run build
 if %errorlevel% neq 0 (
-    echo [ERROR] Frontend build failed!
+    echo [ERROR] Extension build failed!
     pause
     exit /b %errorlevel%
 )
@@ -23,7 +23,7 @@ if %errorlevel% neq 0 (
 
 echo.
 echo =====================================================================
-echo  Success! TaxSoln Chrome Extension is ready in:
+echo  Success! BookEZ Chrome Extension is ready in:
 echo  %~dp0extension
 echo.
 echo  To load in Chrome:

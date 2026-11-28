@@ -8,7 +8,7 @@ export const purchaseInvoicesToolDefinition = {
   metadata: {
     title: "Get All Purchase Invoices",
     description:
-      "Read-only retrieval of Purchase Invoices (bills/invoices) from TaxSoln purchase flow. " +
+      "Read-only retrieval of Purchase Invoices (bills/invoices) from BookEZ purchase flow. " +
       "Supports status, search (invoice number, vendor), isAutoPost, approvalStatus and pagination. " +
       "Never creates, updates or deletes records. Sensitive fields are masked before returning results.",
     inputSchema: {

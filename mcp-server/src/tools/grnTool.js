@@ -8,7 +8,7 @@ export const grnToolDefinition = {
   metadata: {
     title: "Get All GRNs",
     description:
-      "Read-only retrieval of GRNs (Goods Receipt Notes) from TaxSoln purchase flow. " +
+      "Read-only retrieval of GRNs (Goods Receipt Notes) from BookEZ purchase flow. " +
       "Supports status, search, isAutoPost, approvalStatus and pagination (limit/offset). " +
       "Never creates, updates or deletes records. Sensitive fields are masked before returning results.",
     inputSchema: {

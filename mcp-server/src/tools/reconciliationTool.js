@@ -9,7 +9,7 @@ export const reconciliationToolDefinition = {
   metadata: {
     title: "3-Way Matching Procurement Reconciliation",
     description:
-      "Performs 3-Way Matching reconciliation across Purchase Orders (PO), Goods Receipt Notes (GRN), and Purchase Invoices in TaxSoln. " +
+      "Performs 3-Way Matching reconciliation across Purchase Orders (PO), Goods Receipt Notes (GRN), and Purchase Invoices in BookEZ. " +
       "Compares Ordered Qty/Amount vs Received Qty/Amount vs Invoiced Qty/Amount. Detects quantity variances, price discrepancies, and determines Payment Clearance status.",
     inputSchema: {
       poNumber: z.string().max(100).default(""),

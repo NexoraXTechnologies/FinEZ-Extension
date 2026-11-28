@@ -4,7 +4,7 @@ import { config } from "../config/env.js";
 import { APPROVED_TOOLS } from "../config/tools.js";
 
 /**
- * Executes a call to the TaxSoln MCP server over Streamable HTTP transport.
+ * Executes a call to the BookEZ MCP server over Streamable HTTP transport.
  * @param {string} toolName Name of the approved tool
  * @param {object} rawArgs Raw arguments passed from client or LLM
  * @returns {Promise<any>} Parsed result from MCP server
@@ -17,7 +17,7 @@ export async function callMCP(toolName, rawArgs = {}) {
   }
 
   const client = new Client({
-    name: "taxsoln-backend",
+    name: "bookez-backend",
     version: "1.0.0"
   });
 
